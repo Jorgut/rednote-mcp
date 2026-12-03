@@ -1,25 +1,76 @@
 # Rednote MCP
 
-A policy-first MCP project for Xiaohongshu / RedNote integrations.
+Rednote 0.2.0 is a local stdio MCP server, accompanied by a shareable Agent Skill in `skills/rednote`. The Skill describes how to use the server; it does not install or replace it. This project is not a Xiaohongshu H5 mini-tool.
 
-## Current scope
+## Scope
 
-Version 0.1.0 is an informational MCP scaffold. It exposes `rednote_capabilities` over stdio and performs no account login, scraping, browser automation, publishing, or engagement actions.
+Only official open interfaces are used. Local content preparation works without an account. Official device authorization and basic profile access are implemented but require the operator's approved application and appropriate platform approval for this integration scenario. Live account integration has not been verified.
 
-The capability registry deliberately separates `available`, `planned`, and `disabled` features. A feature must not move to `available` until its official authorization, current platform policy, and implementation safety have been reviewed.
+Search, feed reading, note upload, publishing and scheduled publishing are not implemented: the checked public scopes documentation exposes only `basic_info`. Browser automation and private endpoints are excluded by the project owner's decision.
 
-## Run
+## Build and connect
 
-Requires Go 1.24 or newer.
+Repository: [Jorgut/rednote-mcp](https://github.com/Jorgut/rednote-mcp). Version 0.2.0 uses tag `v0.2.0`. The repository is currently private; access must be granted before another user can clone it. Public Skill sharing needs an accessible MCP distribution first.
 
 ```sh
-go run ./cmd/rednote
+git clone --branch v0.2.0 https://github.com/Jorgut/rednote-mcp.git
+cd rednote-mcp
 ```
 
-The MCP server communicates over stdin/stdout. Keep diagnostics on stderr; do not expose this process as an unauthenticated network service.
+Requires Go 1.24 or newer:
 
-## Policy baseline
+```sh
+go build -o ./bin/rednote ./cmd/rednote
+```
 
-Research snapshot: 2026-10-30. The official Open Platform documents OAuth 2.0 and the `basic_info` scope as currently available. Read-note and write-note scopes are listed as planned; `write_notes` requires additional review. The separate Share Open Platform advertises app-mediated sharing, but its homepage currently says intake is paused.
+Configure a local stdio MCP client to run the absolute binary path. The client starts the service; it is not a web server. Clients that accept only remote MCP connections cannot directly run this binary. See [Skill connection instructions](skills/rednote/references/setup.md) for an example.
 
-Sources and monitoring design are recorded in [`docs/policy-and-risk.md`](docs/policy-and-risk.md). These notes are a dated snapshot, not a guarantee of current authorization. Recheck the linked official sources before enabling account-facing functionality.
+| Environment variable | Purpose |
+|---|---|
+| `REDNOTE_DRAFT_DIR` | User-chosen local output directory; saving is disabled if absent |
+| `REDNOTE_APP_ID` | Operator's approved Open Platform application ID |
+| `REDNOTE_APP_SECRET` | Application secret injected into the server environment; never distribute or send in chat |
+| `REDNOTE_ACCOUNT_ENV` | `prod` (default) or `beta`; uses fixed official endpoints |
+
+Account credentials are held only in process memory. Restarting requires authorization again. The server does not reuse SkillHub or mini-tool CLI credentials. Platform authorization is not revoked by clearing the local session.
+
+## Tools
+
+| Tool | Behavior |
+|---|---|
+| `rednote_capabilities` | Implementation states, configuration requirements and dated policy gates |
+| `rednote_plan_note` | Outline from a topic and caller-provided key points |
+| `rednote_prepare_draft` | Package supplied title, body and material references |
+| `rednote_save_draft` | Create a unique local JSON file; never overwrite existing drafts |
+| `rednote_check_policy_sources` | On-demand timestamp, HTTP status and hashes for two fixed official pages |
+| `rednote_account_status` | Local session/configuration status without tokens |
+| `rednote_login_begin` | Official device verification link and user code |
+| `rednote_login_poll` | Check pending authorization once; enforce interval and slow-down responses |
+| `rednote_get_basic_profile` | Read authorized basic profile; refresh expired access tokens when possible |
+| `rednote_clear_local_session` | Discard local session and pending authorization from memory |
+
+Example draft arguments:
+
+```json
+{"title":"小空间采光记录","body":"这里放入你准备好的正文。","materials":["living-room.jpg"]}
+```
+
+Material references are not opened, copied or uploaded. Draft tools do not verify facts, rights or platform compliance. Policy hashes do not interpret rules or configure recurring monitoring.
+
+## Validation and sharing
+
+```sh
+go test -race ./...
+go vet ./...
+python3 /path/to/skill-creator/scripts/quick_validate.py skills/rednote
+```
+
+Account tests use simulated official responses; they do not establish platform approval or real interface permissions. Skill validation requires the separate Codex skill-creator validator.
+
+Share the Skill with accurate dependency instructions and the separately provided MCP source package. Neither package should contain credentials, personal drafts, browser sessions or machine-specific configuration. SkillHub publication requires its own current platform validation and submission confirmation; nothing has been uploaded.
+
+## Official reference snapshot
+
+Checked 2026-12-02: [scopes](https://openaccount.xiaohongshu.com/docs/scope), [device authorization](https://openaccount.xiaohongshu.com/docs/device-flow), [API reference](https://openaccount.xiaohongshu.com/docs/api-reference). Only `basic_info` is publicly open in the checked scopes page. Device authorization requires an approved application; CLI and other integration scenarios need platform evaluation.
+
+See [implementation plan](docs/implementation-plan.md) and [policy baseline](docs/policy-and-risk.md). Older policy notes retain their original dates.
