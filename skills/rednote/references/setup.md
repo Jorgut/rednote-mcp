@@ -11,7 +11,7 @@ git clone --branch v0.2.0 https://github.com/Jorgut/rednote-mcp.git
 cd rednote-mcp
 ```
 
-仓库当前为私有，只有获授 GitHub 访问权限的用户能下载；上述链接不是公开下载承诺。无权限时请发布者提供完整 MCP 源码包，不能把 404 当作可绕过的限制。SkillHub 上公开分享前，发布者需决定公开服务源码或提供其他合法可访问的分发方式。
+仓库及 [v0.2.0 下载附件](https://github.com/Jorgut/rednote-mcp/releases/tag/v0.2.0) 已于 2026-12-03 公开。附件内旧版文档提及私有仓库，属于打包时的历史状态，不再适用。下载遇到 404 时先核对链接与网络，不绕过访问限制。
 
 从项目源码根目录构建：
 

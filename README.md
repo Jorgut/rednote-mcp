@@ -10,7 +10,9 @@ Search, feed reading, note upload, publishing and scheduled publishing are not i
 
 ## Build and connect
 
-Repository: [Jorgut/rednote-mcp](https://github.com/Jorgut/rednote-mcp). Version 0.2.0 uses tag `v0.2.0`. The repository is currently private; access must be granted before another user can clone it. Public Skill sharing needs an accessible MCP distribution first.
+Repository: [Jorgut/rednote-mcp](https://github.com/Jorgut/rednote-mcp). The repository is public. Version 0.2.0 uses tag `v0.2.0`; download the MCP source and companion Skill from the [release page](https://github.com/Jorgut/rednote-mcp/releases/tag/v0.2.0).
+
+The 0.2.0 archives were prepared while the repository was private. Their historical access warning is superseded by publication on 2026-12-03; they are now publicly downloadable. See the current [setup guide](skills/rednote/references/setup.md).
 
 ```sh
 git clone --branch v0.2.0 https://github.com/Jorgut/rednote-mcp.git
